@@ -88,7 +88,7 @@ AI-Stress-Management/
 Evaluated on the **22,112-sample synthetic biometric dataset** with stratified 80/20 holdout split:
 
 | Metric | Baseline RF | Improved Balanced RF | Tuned XGBoost | Notes |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | **Accuracy** | 0.8512 | 0.8275 | 0.8270 | Trade-off for higher recall |
 | **Precision** | 0.7658 | 0.6232 | 0.6211 | Balanced for clinical use |
 | **Recall** | 0.5811 | **0.7797** | **0.7860** | +19.86pp gain over baseline |
@@ -178,7 +178,7 @@ python -m pytest tests/test_api.py -v
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
-|---|---|
+| --- | --- |
 | **Backend Framework** | FastAPI 0.104+ & Uvicorn |
 | **ML Framework** | scikit-learn, XGBoost, joblib |
 | **Database** | SQLite 3 (via Python stdlib) |
@@ -193,7 +193,7 @@ python -m pytest tests/test_api.py -v
 ## 📐 API Endpoints
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | `POST` | `/api/auth/login` | User authentication, returns JWT |
 | `POST` | `/api/auth/signup` | New user registration |
 | `GET` | `/api/users/me` | Fetch authenticated user profile |
