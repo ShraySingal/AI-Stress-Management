@@ -295,16 +295,16 @@
         <!-- Sliders -->
         <div class="form-stack mt-24">
           <div class="field-heading">
-            <label class="field-label">Stress Level: <strong id="stressSliderVal">4</strong> / 10</label>
+            <label class="field-label" for="checkinStressSlider">Stress Level: <strong id="stressSliderVal">4</strong> / 10</label>
             <div class="caption">1 = Very Relaxed, 10 = Severe Stress</div>
           </div>
-          <input type="range" class="range" id="checkinStressSlider" min="1" max="10" value="4" oninput="document.getElementById('stressSliderVal').innerText = this.value">
+          <input type="range" class="range" id="checkinStressSlider" min="1" max="10" value="4" aria-label="Stress Level" title="Stress Level" oninput="document.getElementById('stressSliderVal').innerText = this.value">
 
           <div class="field-heading mt-18">
-            <label class="field-label">Energy Level: <strong id="energySliderVal">7</strong> / 10</label>
+            <label class="field-label" for="checkinEnergySlider">Energy Level: <strong id="energySliderVal">7</strong> / 10</label>
             <div class="caption">1 = Exhausted, 10 = Fully Energized</div>
           </div>
-          <input type="range" class="range" id="checkinEnergySlider" min="1" max="10" value="7" oninput="document.getElementById('energySliderVal').innerText = this.value">
+          <input type="range" class="range" id="checkinEnergySlider" min="1" max="10" value="7" aria-label="Energy Level" title="Energy Level" oninput="document.getElementById('energySliderVal').innerText = this.value">
 
           <!-- Tags -->
           <div class="field-heading mt-20">
@@ -537,7 +537,7 @@
         <!-- Compose Bar -->
         <form class="chat-compose chat-input-bar" onsubmit="handleChatSubmit(event)">
           <input class="input flex-1" id="chatInput" placeholder="Message MindEase Assistant..." autocomplete="off">
-          <button type="submit" class="button button-primary send-button chat-send-btn">
+          <button type="submit" class="button button-primary send-button chat-send-btn" aria-label="Send message" title="Send message">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-send icon-md"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path><path d="m21.854 2.147-10.94 10.939"></path></svg>
           </button>
         </form>
@@ -802,7 +802,7 @@
             <strong>Biometric Data Sync</strong>
             <div class="caption">Allow reading Apple Health / Wearable feeds</div>
           </div>
-          <button class="toggle active" onclick="this.classList.toggle('active')"><span></span></button>
+          <button type="button" class="toggle active" aria-label="Toggle Biometric Data Sync" title="Toggle Biometric Data Sync" onclick="this.classList.toggle('active')"><span></span></button>
         </div>
 
         <div class="card flex-row-between mb-24">
@@ -810,7 +810,7 @@
             <strong>Anonymous AI Telemetry</strong>
             <div class="caption">Help improve prediction model accuracy</div>
           </div>
-          <button class="toggle" onclick="this.classList.toggle('active')"><span></span></button>
+          <button type="button" class="toggle" aria-label="Toggle Anonymous AI Telemetry" title="Toggle Anonymous AI Telemetry" onclick="this.classList.toggle('active')"><span></span></button>
         </div>
 
         <div class="section-heading">
@@ -856,9 +856,9 @@
         </div>
 
         <div class="card mb-12">
-          <label class="field-label">Wellness Goal</label>
-          <input class="input mt-6" id="profileGoalInput" value="Reduce Workplace Stress & Improve Sleep">
-          <button class="button button-secondary mt-10" onclick="saveWellnessGoal()">Update Goal</button>
+          <label class="field-label" for="profileGoalInput">Wellness Goal</label>
+          <input class="input mt-6" id="profileGoalInput" value="Reduce Workplace Stress & Improve Sleep" placeholder="Enter your wellness goal" title="Wellness Goal">
+          <button type="button" class="button button-secondary mt-10" onclick="saveWellnessGoal()">Update Goal</button>
         </div>
 
         <div class="card flex-row-between mb-12">
@@ -866,7 +866,7 @@
             <strong>Dark Theme</strong>
             <div class="caption">Sleek high-contrast dark appearance</div>
           </div>
-          <button class="toggle" id="themeToggleBtn" onclick="toggleTheme()"><span></span></button>
+          <button type="button" class="toggle" id="themeToggleBtn" aria-label="Toggle Dark Theme" title="Toggle Dark Theme" onclick="toggleTheme()"><span></span></button>
         </div>
 
         <div class="card card-clickable flex-row-between mb-12" onclick="switchScreen('privacy')">
