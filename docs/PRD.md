@@ -32,30 +32,36 @@
 ## 4. Core Functional Requirements
 
 ### 4.1 Authentication & Demo Access (`backend/routes/auth.py`, `backend/middleware/auth.py`)
+
 - **Email/Password Registration & Sign-In**: PBKDF2-HMAC-SHA256 password hashing and JWT access/refresh token issuance.
 - **Quick Demo Access**: One-click demo login (`demo@mindpulse.io`) and backend recognition of `demo-local-session` tokens mapped to the seeded demo profile (`00000000-0000-0000-0000-000000000001`).
 - **Dynamic User Personalization**: Displays the authenticated user's actual name, initials, and email across greetings, profile views, and AI assistant conversations.
 
 ### 4.2 Daily Check-In & Multi-Dimensional Tracking (`backend/routes/trackers.py`)
+
 - **Mood Logging**: 5-state mood selector (`Very Happy`, `Calm`, `Neutral`, `Anxious`, `Sad`), 1–10 energy/stress sliders, contextual influence tags (`Work`, `Study`, `Family`, `Health`, `Social`, `Rest`, `Sleep`, `Finances`), and private reflection notes.
 - **8-Dimension Stress Assessment**: Structured questionnaire scoring perceived stress, sleep quality, energy, concentration difficulty, workload, social connection, physical activity, and overwhelm.
 - **Sleep, Activity & Habits (`backend/routes/habits.py`)**: Track sleep duration/quality, daily steps/active minutes, and habit completion streaks.
 
 ### 4.3 ML Next-Day Stress Prediction (`backend/ml_service/`, `backend/routes/predictions.py`)
+
 - **Model Pipeline**: Ensemble `VotingClassifier` (Balanced Random Forest + Tuned XGBoost) trained on a 22,112-row synthetic biometric dataset across 19 features.
 - **Explainable Output**: Returns a 0–100 risk score, risk tier (`low`, `moderate`, `high`), model confidence, and top contributing factor categories (`Sleep`, `Mood`, `Activity`, `Stress`, `Heart Rate`, `Habits`), accompanied by a clear non-diagnostic disclaimer.
 
 ### 4.4 AI Coping Assistant (`backend/routes/chat.py`, `frontend/js/app.js`)
+
 - **Pre-Filter Crisis Detection**: Regex-based acute crisis / self-harm screening that immediately halts standard chat, flags the session, and displays verified 24/7 helplines (988 Lifeline, Crisis Text Line `741741`, Vandrevala Foundation, KIRAN Helpline, International Befrienders).
 - **Non-Clinical Guardrails**: Intercepts medication, prescription, or psychiatric diagnosis queries and redirects to licensed healthcare providers.
 - **Context-Aware Wellness Guidance**: Reads minimal aggregated user summaries (first name, 3-day rolling sleep average, latest stress score, latest mood label — never raw private notes) to tailor responses for breathing (`4-7-8`), anxiety grounding (`5-4-3-2-1`), sleep hygiene, burnout management, and emotional support.
 - **Resilient Dual-Engine Fallback**: Client-side `generateLocalAssistantResponse()` mirrors intent-specific guidance when offline or during cloud cold-starts, paired with horizontally scrollable dynamic quick-reply pills.
 
 ### 4.5 Interactive Breathing Pacer & Insights (`frontend/index.html`, `backend/routes/dashboard.py`)
+
 - **Breathing Visualizer**: Guided **Box Breathing (4-4-4-4)** and **4-7-8 Relaxation** pacer animations.
 - **Analytics Dashboard**: Aggregated daily KPIs, mood distribution chart, stress/sleep trend visualizations, and personalized wellness recommendations.
 
 ### 4.6 Privacy Center (`backend/routes/users.py`)
+
 - User-controlled toggles for **Biometric Data Sync** and **Anonymous AI Telemetry**.
 - Endpoints and UI actions for exporting user records and deleting chat history (`DELETE /api/chat/history`) with audit logging.
 
