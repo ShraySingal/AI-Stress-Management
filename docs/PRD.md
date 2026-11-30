@@ -94,4 +94,3 @@
 2. **Native Health Sync**: Android Health Connect and iOS HealthKit mobile companion apps (per `docs/mobile-health-integration.md`).
 3. **Voice Check-Ins**: Speech-to-text reflection logging and acoustic stress indicators.
 4. **Clinician Export**: Shareable PDF wellness summaries for therapy sessions.
-
