@@ -1,83 +1,85 @@
-# MindPulse — AI Stress & Mental Health Analytics Platform
+# MindPulse (MindEase) — AI Stress & Mental Health Analytics Platform
 
-Full-stack mental health tracking and **next-day stress risk prediction** system.
-Combines a FastAPI backend, an ML inference service (Random Forest / XGBoost on 19 biometric features),
-a responsive single-page frontend, and a SQLite data layer — evaluated using stratified holdout
-and group-split (unseen users) cross-validation.
+Full-stack mental health tracking, **next-day stress risk prediction**, and **AI coping support** platform. Combines a FastAPI backend, an ML inference engine (Balanced Random Forest + Tuned XGBoost on 19 biometric features), a responsive accessible SPA/PWA frontend, and a SQLite persistence layer.
+
+🌐 **Live Deployment:** [https://ai-stress-management-0aei.onrender.com](https://ai-stress-management-0aei.onrender.com)
 
 ---
 
 ## 📁 Repository Structure
 
-`	ext
+```text
 AI-Stress-Management/
 │
-├── backend/                     # FastAPI backend service & ML engine
-│   ├── main.py                  # App entrypoint, lifespan, route registration & static mounts
-│   ├── config.py                # Environment & settings management
-│   ├── database.py              # SQLite connection, transactions & schema initialization
-│   ├── middleware/              # JWT-based authentication middleware
-│   ├── models/                  # Data layer models
-│   ├── routes/                  # API endpoints (auth, dashboard, trackers, chat, habits, predictions)
-│   ├── schemas/                 # Request & response Pydantic schemas
-│   └── ml_service/              # Consolidated ML inference service
-│       ├── main.py              # FastAPI ML service endpoints
-│       ├── predictor.py         # Model loader, risk scoring & factor explanations
-│       ├── schemas.py           # ML input/output schemas
-│       └── requirements.txt     # ML-specific dependencies
+├── backend/                        # FastAPI backend service & ML engine
+│   ├── main.py                     # App entrypoint, lifespan, router registration & static mounts
+│   ├── config.py                   # Environment & settings management
+│   ├── database.py                 # SQLite connection, transactions & schema initialization
+│   ├── middleware/                 # JWT authentication & demo session middleware
+│   ├── models/                     # Data layer models
+│   ├── routes/                     # API endpoints (auth, users, trackers, dashboard, predictions, habits, chat)
+│   ├── schemas/                    # Request & response Pydantic schemas
+│   └── ml_service/                 # Consolidated ML inference service
+│       ├── main.py                 # FastAPI ML service endpoints
+│       ├── predictor.py            # Model loader, risk scoring & factor explanations
+│       ├── schemas.py              # ML input/output schemas
+│       └── requirements.txt        # ML-specific dependencies
 │
-├── frontend/                    # Single-Page Application (SPA) frontend
-│   ├── index.html               # Main Web & PWA application entrypoint (inlined SVG icons)
+├── frontend/                       # Single-Page Application (SPA) frontend
+│   ├── index.html                  # Accessible Web & PWA entrypoint (0 inline styles, inlined SVGs)
 │   ├── css/
-│   │   └── style.css            # MindEase UI design system & dark mode tokens
+│   │   └── style.css               # MindEase UI design system, mobile responsive layout & dark mode
 │   ├── js/
-│   │   ├── app.js               # Client-side application logic & FastAPI bridge
-│   │   ├── icons.json           # Offline vector icon definitions
-│   │   └── lucide.min.js        # Local Lucide icon bundle
-│   ├── assets/                  # High-resolution vector icons (192, 512, SVG)
-│   ├── manifest.webmanifest     # PWA configuration
-│   ├── sw.js                    # Service Worker for cache invalidation & offline support
-│   └── README.md                # Frontend documentation
+│   │   ├── app.js                  # Client-side app logic, local AI fallback engine & FastAPI bridge
+│   │   ├── icons.json              # Offline vector icon definitions
+│   │   └── lucide.min.js           # Local Lucide icon bundle
+│   ├── assets/                     # High-resolution vector icons (192, 512, SVG)
+│   ├── manifest.webmanifest        # PWA configuration
+│   ├── sw.js                       # Service Worker for cache invalidation
+│   └── README.md                   # Frontend documentation
 │
-├── dataset/                     # Biometric data assets & trained models
-│   ├── ml_training_dataset.csv  # 22,112-row synthetic training set
-│   ├── best_model.joblib        # Trained pipeline bundle (VotingClassifier RF + XGBoost)
-│   ├── evaluation_report.json   # Detailed evaluation metrics
-│   ├── model_comparison.csv     # Model comparison table
-│   └── *.csv                    # 17 application table CSV exports
+├── dataset/                        # Biometric data assets & trained models
+│   ├── ml_training_dataset.csv     # 22,112-row synthetic training set
+│   ├── best_model.joblib           # Trained pipeline bundle (VotingClassifier RF + XGBoost)
+│   ├── evaluation_report.json      # Detailed evaluation metrics
+│   ├── model_comparison.csv        # Model comparison table
+│   └── *.csv                       # 17 application table CSV exports
 │
-├── scripts/                     # Data generation, training, evaluation & seeding scripts
-│   ├── generate_dataset.py      # Synthetic biometric dataset generator
-│   ├── train_model.py           # ML training pipeline
+├── scripts/                        # Data generation, training, evaluation & seeding scripts
+│   ├── generate_dataset.py         # Synthetic biometric dataset generator
+│   ├── train_model.py              # ML training pipeline
 │   ├── train_and_compare_models.py # Multi-model comparison & evaluation generator
-│   ├── evaluate_comprehensive.py # Full evaluation with confusion matrices
-│   └── seed_data.py             # Database seeding from CSV exports
+│   ├── evaluate_comprehensive.py   # Full evaluation with confusion matrices
+│   └── seed_data.py                # Database seeding from CSV exports
 │
 ├── db/
 │   └── migrations/
-│       └── 001_initial_schema.sql # DDL for all 17 application tables
+│       └── 001_initial_schema.sql  # DDL for all 17 application tables
 │
-├── docs/                        # Project documentation & architecture specs
-│   ├── methodology.md           # Solution methodology & feature categories
+├── docs/                           # Project documentation & architecture specs
+│   ├── PRD.md                      # Product Requirements Document
+│   ├── methodology.md              # Solution methodology & feature categories
 │   └── mobile-health-integration.md # Wearable and mobile health integration spec
 │
-├── tests/                       # Automated test suite
-│   └── test_api.py              # End-to-end API integration tests (100% pass)
+├── tests/                          # Automated test suite
+│   └── test_api.py                 # End-to-end API integration tests (7/7 passing)
 │
-├── Dockerfile                   # Multi-stage production container for Render deployment
-├── docker-compose.yml           # Local multi-service orchestration
-├── requirements.txt             # Project Python dependencies
-└── .gitignore                   # Git ignore rules
-`
+├── Dockerfile                      # Production container for Render deployment
+├── docker-compose.yml              # Local multi-service orchestration
+├── requirements.txt                # Project Python dependencies
+└── .gitignore                      # Git ignore rules
+```
 
 ---
 
-## 👤 Project Scope & Responsibilities
+## ✨ Key Features
 
-- **Backend API & ML Engine** (ackend/ & ackend/ml_service/): RESTful endpoints for user management, mood/sleep/stress tracking, habit logging, dashboard analytics, and ML prediction orchestration.
-- **Frontend SPA** (rontend/): Responsive single-page application providing login, dashboard visualization, mood/stress entry forms, and real-time prediction display.
-- **Data & Training** (scripts/, dataset/): Synthetic biometric data generation, model training (Balanced Random Forest, Tuned XGBoost), hyperparameter optimization, and comprehensive evaluation.
-- **Database & Persistence** (db/): SQLite schema with 17 relational tables, CSV data seeding, and automated migrations.
+- **Next-Day Stress Risk Prediction**: ML ensemble (`VotingClassifier` combining Balanced Random Forest + Tuned XGBoost) predicting elevated stress risk across 19 biometric and behavioral dimensions with factor-level explanations.
+- **AI Coping Assistant (`/api/chat`)**: Context-aware CBT, 4-7-8 breathing, sleep hygiene, burnout, and 5-4-3-2-1 grounding companion with strict non-clinical guardrails, acute crisis helpline escalation (988, 741741, Vandrevala, KIRAN), and an offline client-side fallback engine.
+- **Daily Check-In & Trackers**: Mobile-friendly mood emoji selector, stress/energy sliders, trigger tags, sleep tracking, and habit streaks.
+- **Interactive Breathing Pacer**: Guided **Box Breathing** and **4-7-8 Relaxation** visualizer.
+- **Quick Demo Access & JWT Auth**: Full email/password signup and login plus instant one-click demo access (`demo@mindpulse.io`).
+- **Accessible & Cross-Browser UI**: Dark/light theme toggle, `axe`-compliant form labels and button names, Safari `-webkit-backdrop-filter` support, and zero inline HTML styles.
 
 ---
 
@@ -102,12 +104,12 @@ Evaluated on the **22,112-sample synthetic biometric dataset** with stratified 8
 
 ### Key Features (19 Biometric Dimensions)
 
-`	ext
+```text
 mood_score, stress_score, sleep_duration, sleep_quality, steps, active_minutes,
 resting_hr, hrv, habit_completion, previous_stress, stress_3d_mean, stress_7d_mean,
 mood_3d_mean, sleep_3d_mean, sleep_7d_std, steps_7d_mean, day_of_week, is_weekend,
 has_wearable
-`
+```
 
 ---
 
@@ -115,7 +117,7 @@ has_wearable
 
 ### 1. Environment Setup
 
-`ash
+```bash
 # Clone the repository
 git clone https://github.com/ShraySingal/AI-Stress-Management.git
 cd AI-Stress-Management
@@ -127,57 +129,49 @@ source .venv/bin/activate   # Linux/macOS
 
 # Install dependencies
 pip install -r requirements.txt
-`
+```
 
 ### 2. Train the ML Model
 
-Executes feature engineering, trains Balanced Random Forest + Tuned XGBoost, sweeps decision thresholds, and saves dataset/best_model.joblib:
+Executes feature engineering, trains Balanced Random Forest + Tuned XGBoost, sweeps decision thresholds, and saves `dataset/best_model.joblib`:
 
-`ash
+```bash
 python scripts/train_model.py
-`
+```
 
 ### 3. Run Comprehensive Evaluation
 
-Generates confusion matrices, classification reports, and updates dataset/evaluation_report.json and dataset/model_comparison.csv:
+Generates confusion matrices, classification reports, and updates `dataset/evaluation_report.json` and `dataset/model_comparison.csv`:
 
-`ash
+```bash
 python scripts/evaluate_comprehensive.py
-`
+```
 
 ### 4. Seed the Database
 
 Populates the SQLite database with synthetic CSV data for all 17 tables:
 
-`ash
+```bash
 python scripts/seed_data.py
-`
+```
 
 ### 5. Start the Application
 
 Launches the FastAPI backend (serves both API and frontend SPA):
 
-`ash
+```bash
 uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-`
+```
 
 Then open [http://localhost:8000](http://localhost:8000) in your browser.
 
 ### 6. Run Tests
 
-Validates API health, authentication, mood/stress tracking, and dashboard endpoints:
+Validates API health, authentication, mood/stress tracking, dashboard analytics, habits, and AI Coping Assistant chat endpoints:
 
-`ash
-python -m pytest tests/ -v
-`
-
-### 7. Validate Submission Files
-
-Checks dataset integrity, model loading, and prediction outputs:
-
-`ash
-python scripts/evaluate_comprehensive.py --validate
-`
+```bash
+python -m pytest tests/test_api.py -v
+```
 
 ---
 
@@ -185,13 +179,14 @@ python scripts/evaluate_comprehensive.py --validate
 
 | Layer | Technology |
 |---|---|
-| **Backend Framework** | FastAPI 0.104+ |
+| **Backend Framework** | FastAPI 0.104+ & Uvicorn |
 | **ML Framework** | scikit-learn, XGBoost, joblib |
 | **Database** | SQLite 3 (via Python stdlib) |
-| **Frontend** | HTML5, CSS3, Vanilla JavaScript |
-| **Authentication** | JWT (JSON Web Tokens) |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript, PWA |
+| **Authentication** | JWT (JSON Web Tokens) + Demo Session Support |
 | **Testing** | pytest, FastAPI TestClient |
 | **Data Processing** | pandas, NumPy |
+| **Deployment** | Docker + Render |
 
 ---
 
@@ -199,17 +194,21 @@ python scripts/evaluate_comprehensive.py --validate
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /api/auth/login | User authentication, returns JWT |
-| POST | /api/auth/signup | New user registration |
-| GET | /api/dashboard/summary | Aggregated health analytics |
-| POST | /api/mood | Log a mood entry |
-| GET | /api/mood | Retrieve mood history |
-| POST | /api/stress | Submit stress assessment |
-| GET | /api/predictions/latest | Get latest stress prediction |
-| POST | /api/predictions/predict | Run ML prediction with features |
-| GET | /api/habits | List habit definitions |
-| POST | /api/habits/log | Log daily habit completion |
-| GET | /api/health | Service health check |
+| `POST` | `/api/auth/login` | User authentication, returns JWT |
+| `POST` | `/api/auth/signup` | New user registration |
+| `GET` | `/api/users/me` | Fetch authenticated user profile |
+| `GET` | `/api/dashboard/summary` | Aggregated health analytics |
+| `POST` | `/api/mood` | Log a mood entry |
+| `GET` | `/api/mood` | Retrieve mood history |
+| `POST` | `/api/stress` | Submit stress assessment |
+| `GET` | `/api/predictions/latest` | Get latest stress prediction |
+| `POST` | `/api/predictions/predict` | Run ML prediction with features |
+| `GET` | `/api/habits` | List habit definitions |
+| `POST` | `/api/habits/log` | Log daily habit completion |
+| `POST` | `/api/chat` | Send message to AI Coping Assistant (crisis pre-filter + context) |
+| `GET` | `/api/chat/history` | Retrieve active chat session history |
+| `DELETE` | `/api/chat/history` | Delete chat history (Privacy Center) |
+| `GET` | `/api/health` | Service health check |
 
 ---
 
