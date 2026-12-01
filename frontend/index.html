@@ -706,17 +706,20 @@
           <div class="header-side header-action"></div>
         </div>
 
-        <div class="card mb-20">
+        <div class="card pss-card mb-20">
+          <div class="pss-progress-track" aria-hidden="true">
+            <div class="pss-progress-fill" id="pssProgressFill"></div>
+          </div>
           <div class="eyebrow" id="pssQuestionCounter">QUESTION 1 OF 10</div>
           <div class="title-lg my-12-16" id="pssQuestionText">
             In the last month, how often have you been upset because of something that happened unexpectedly?
           </div>
-          <div class="radio-grid flex-col gap-8">
-            <button class="button button-ghost text-left justify-start" onclick="answerPSS(0)">0 - Never</button>
-            <button class="button button-ghost text-left justify-start" onclick="answerPSS(1)">1 - Almost Never</button>
-            <button class="button button-ghost text-left justify-start" onclick="answerPSS(2)">2 - Sometimes</button>
-            <button class="button button-ghost text-left justify-start" onclick="answerPSS(3)">3 - Fairly Often</button>
-            <button class="button button-ghost text-left justify-start" onclick="answerPSS(4)">4 - Very Often</button>
+          <div class="pss-options-list">
+            <button type="button" class="pss-option-btn" onclick="answerPSS(0)"><span>0</span> Never</button>
+            <button type="button" class="pss-option-btn" onclick="answerPSS(1)"><span>1</span> Almost Never</button>
+            <button type="button" class="pss-option-btn" onclick="answerPSS(2)"><span>2</span> Sometimes</button>
+            <button type="button" class="pss-option-btn" onclick="answerPSS(3)"><span>3</span> Fairly Often</button>
+            <button type="button" class="pss-option-btn" onclick="answerPSS(4)"><span>4</span> Very Often</button>
           </div>
         </div>
       </section>

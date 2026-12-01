@@ -1014,6 +1014,8 @@ function answerPSS(score) {
   if (pssCurrentIndex < PSS_QUESTIONS.length) {
     document.getElementById("pssQuestionCounter").innerText = `QUESTION ${pssCurrentIndex + 1} OF 10`;
     document.getElementById("pssQuestionText").innerText = PSS_QUESTIONS[pssCurrentIndex];
+    const fill = document.getElementById("pssProgressFill");
+    if (fill) fill.style.width = `${((pssCurrentIndex + 1) / PSS_QUESTIONS.length) * 100}%`;
   } else {
     // Completed PSS-10
     const totalScore = pssScores.reduce((a, b) => a + b, 0);
@@ -1026,6 +1028,8 @@ function answerPSS(score) {
     pssScores = [];
     document.getElementById("pssQuestionCounter").innerText = `QUESTION 1 OF 10`;
     document.getElementById("pssQuestionText").innerText = PSS_QUESTIONS[0];
+    const fill = document.getElementById("pssProgressFill");
+    if (fill) fill.style.width = "10%";
     switchScreen("home");
   }
 }
