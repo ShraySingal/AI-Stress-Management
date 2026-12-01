@@ -1,5 +1,4 @@
 # Product Requirements Document (PRD) — MindPulse / MindEase
-
 **Version:** 1.0.0  
 **Status:** Deployed & Production-Ready  
 **Live Application:** [https://ai-stress-management-0aei.onrender.com](https://ai-stress-management-0aei.onrender.com)
@@ -94,3 +93,4 @@
 2. **Native Health Sync**: Android Health Connect and iOS HealthKit mobile companion apps (per `docs/mobile-health-integration.md`).
 3. **Voice Check-Ins**: Speech-to-text reflection logging and acoustic stress indicators.
 4. **Clinician Export**: Shareable PDF wellness summaries for therapy sessions.
+

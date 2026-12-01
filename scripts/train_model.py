@@ -1,4 +1,4 @@
-﻿"""
+"""
 ML Model Training script for MindPulse.
 Trains an optimized balanced RandomForest classifier on ml_training_dataset.csv,
 evaluates precision, recall, f1-score, accuracy, and exports dataset/best_model.joblib.
