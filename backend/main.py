@@ -122,4 +122,10 @@ def get_service_worker():
 @app.get("/api/health")
 def health_check():
     """Health check endpoint."""
-    return {"status": "healthy", "service": "MindPulse API", "version": "1.0.0"}
+    from backend.database import IS_POSTGRES
+    return {
+        "status": "healthy",
+        "service": "MindPulse API",
+        "version": "1.0.0",
+        "database": "postgresql (supabase)" if IS_POSTGRES else "sqlite",
+    }

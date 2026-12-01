@@ -1,18 +1,142 @@
 """
 Database configuration and connection management.
-Uses SQLite for local development, easily switchable to PostgreSQL.
+Automatically uses PostgreSQL (Supabase) when DATABASE_URL starts with
+postgres:// or postgresql://, and falls back to SQLite for local development.
 """
 import os
+import re
 import sqlite3
 from contextlib import contextmanager
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./capstone.db")
+IS_POSTGRES = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("postgresql://")
+
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "capstone.db")
 SCHEMA_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "db", "migrations", "001_initial_schema.sql")
 
 
+class HybridRow(dict):
+    """Row object supporting both dict-key access (row['col']) and positional index (row[0])."""
+
+    def __init__(self, columns, values):
+        super().__init__(zip(columns, values))
+        self._values = tuple(values)
+
+    def __getitem__(self, key):
+        if isinstance(key, int):
+            return self._values[key]
+        return super().__getitem__(key)
+
+
+def _translate_sql_for_postgres(sql: str) -> str:
+    """Translate SQLite idioms in route queries into PostgreSQL-compatible SQL."""
+    # Replace ? placeholders with %s
+    out = sql.replace("?", "%s")
+
+    # Replace SQLite INSERT OR IGNORE INTO ... with PostgreSQL ON CONFLICT DO NOTHING
+    if re.search(r"\bINSERT\s+OR\s+IGNORE\s+INTO\b", out, flags=re.IGNORECASE):
+        out = re.sub(r"\bINSERT\s+OR\s+IGNORE\s+INTO\b", "INSERT INTO", out, flags=re.IGNORECASE)
+        if "ON CONFLICT" not in out.upper():
+            out = out.rstrip().rstrip(";") + " ON CONFLICT DO NOTHING"
+
+    # Replace date('now', '-7 days') -> (CURRENT_DATE + INTERVAL '-7 days')::text
+    out = re.sub(
+        r"date\(\s*'now'\s*,\s*'([^']+)'\s*\)",
+        lambda m: f"(CURRENT_DATE + INTERVAL '{m.group(1)}')::text",
+        out,
+        flags=re.IGNORECASE,
+    )
+    # Replace date('now', %s) -> (CURRENT_DATE + (%s)::interval)::text
+    out = re.sub(
+        r"date\(\s*'now'\s*,\s*%s\s*\)",
+        "(CURRENT_DATE + (%s)::interval)::text",
+        out,
+        flags=re.IGNORECASE,
+    )
+    # Replace date('now') -> CURRENT_DATE::text
+    out = re.sub(r"date\(\s*'now'\s*\)", "CURRENT_DATE::text", out, flags=re.IGNORECASE)
+
+    return out
+
+
+class PgCursorWrapper:
+    """Cursor wrapper making psycopg2 behave like sqlite3.Cursor."""
+
+    def __init__(self, pg_cursor):
+        self._cur = pg_cursor
+
+    def execute(self, sql: str, params=None):
+        pg_sql = _translate_sql_for_postgres(sql)
+        if params is not None:
+            self._cur.execute(pg_sql, params)
+        else:
+            self._cur.execute(pg_sql)
+        return self
+
+    def fetchone(self):
+        row = self._cur.fetchone()
+        if row is None:
+            return None
+        cols = [d[0] for d in self._cur.description]
+        return HybridRow(cols, row)
+
+    def fetchall(self):
+        rows = self._cur.fetchall()
+        if not rows or not self._cur.description:
+            return []
+        cols = [d[0] for d in self._cur.description]
+        return [HybridRow(cols, r) for r in rows]
+
+    @property
+    def rowcount(self):
+        return self._cur.rowcount
+
+    @property
+    def lastrowid(self):
+        return getattr(self._cur, "lastrowid", None)
+
+
+class PgConnectionWrapper:
+    """Connection wrapper making psycopg2 behave like sqlite3.Connection."""
+
+    def __init__(self, pg_conn):
+        self._conn = pg_conn
+
+    def cursor(self):
+        return PgCursorWrapper(self._conn.cursor())
+
+    def execute(self, sql: str, params=None):
+        cur = self.cursor()
+        cur.execute(sql, params)
+        return cur
+
+    def executescript(self, script_sql: str):
+        pg_script = script_sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+        with self._conn.cursor() as cur:
+            cur.execute(pg_script)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        self._conn.close()
+
+
 def get_connection():
-    """Get a new SQLite connection with row_factory for dict-like access."""
+    """Get a new database connection (PostgreSQL/Supabase if configured, else SQLite)."""
+    if IS_POSTGRES:
+        import psycopg2
+        dsn = DATABASE_URL
+        if dsn.startswith("postgres://"):
+            dsn = "postgresql://" + dsn[len("postgres://"):]
+        if "sslmode=" not in dsn and ("supabase" in dsn or "pooler" in dsn):
+            sep = "&" if "?" in dsn else "?"
+            dsn = f"{dsn}{sep}sslmode=require"
+        return PgConnectionWrapper(psycopg2.connect(dsn))
+
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA journal_mode=WAL")
@@ -57,21 +181,21 @@ def ensure_demo_user():
             cursor.execute(
                 """
                 INSERT INTO users (id, email, password_hash, full_name, age, gender, occupation, country_code, email_verified, is_active, created_at)
-                VALUES (?, ?, ?, 'Demo User', 24, 'male', 'Software Engineer', 'IN', 1, 1, ?)
+                VALUES (?, ?, ?, 'Demo User', 24, 'male', 'Software Engineer', 'IN', TRUE, TRUE, ?)
                 """,
                 (DEMO_USER_ID, DEMO_EMAIL, pw_hash, now),
             )
             cursor.execute(
                 """
                 INSERT OR IGNORE INTO user_preferences (user_id, wellness_goal, stress_sources, typical_bedtime, typical_wake_time, activity_level, theme, mood_reminder_time, notifications_enabled, language)
-                VALUES (?, 'Stress Reduction', 'Work|Deadlines', '23:00', '07:30', 'moderate', 'dark', '09:00', 1, 'en')
+                VALUES (?, 'Stress Reduction', 'Work|Deadlines', '23:00', '07:30', 'moderate', 'dark', '09:00', TRUE, 'en')
                 """,
                 (DEMO_USER_ID,),
             )
             cursor.execute(
                 """
                 INSERT OR IGNORE INTO privacy_settings (user_id, wearable_access, ai_personalization, chat_data_retention_days, allow_anonymous_analytics)
-                VALUES (?, 1, 1, 90, 0)
+                VALUES (?, TRUE, TRUE, 90, FALSE)
                 """,
                 (DEMO_USER_ID,),
             )
@@ -118,10 +242,11 @@ def init_db():
     """Initialize the database with the schema and ensure default demo user."""
     conn = get_connection()
     try:
-        with open(SCHEMA_PATH, "r") as f:
+        with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
             conn.executescript(f.read())
         conn.commit()
-        print(f"[OK] Database initialized at {DB_PATH}")
+        target = "Supabase/PostgreSQL" if IS_POSTGRES else DB_PATH
+        print(f"[OK] Database initialized at {target}")
     finally:
         conn.close()
 
@@ -139,7 +264,6 @@ def seed_db():
 
     conn = get_connection()
     try:
-        # Order matters for foreign key constraints
         tables = [
             "users", "user_preferences", "privacy_settings", "emergency_contacts",
             "mood_entries", "stress_assessments", "sleep_records", "activity_records",
@@ -152,23 +276,19 @@ def seed_db():
             if not os.path.exists(csv_path):
                 continue
             df = pd.read_csv(csv_path)
-            # Check if table already has data
             count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
             if count > 0:
                 print(f"  {table}: already has {count:,} rows, skipping")
                 continue
-            df.to_sql(table, conn, if_exists="append", index=False)
-            print(f"  [OK] {table}: {len(df):,} rows loaded")
+            if IS_POSTGRES:
+                from sqlalchemy import create_engine
+                dsn = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+                engine = create_engine(dsn)
+                df.to_sql(table, engine, if_exists="append", index=False)
+            else:
+                df.to_sql(table, conn, if_exists="append", index=False)
+            print(f"  {table}: seeded {len(df):,} rows")
         conn.commit()
-        print("[OK] Database seeded successfully")
-    except Exception as e:
-        conn.rollback()
-        print(f"[ERROR] Seed error: {e}")
-        raise
+        print("[OK] Database seeding complete!")
     finally:
         conn.close()
-
-
-if __name__ == "__main__":
-    init_db()
-    seed_db()
