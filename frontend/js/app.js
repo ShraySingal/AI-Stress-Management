@@ -255,6 +255,13 @@ function switchScreen(screenName) {
   // Re-render Icons
   renderAppIcons();
 
+  // Refresh insights chart when opening Trends & Insights
+  if (screenName === 'insights') {
+    const activeTab = document.querySelector("#insightsRangeTabs button.active") || document.querySelector("#insightsRangeTabs button");
+    const range = activeTab && activeTab.textContent.includes("90") ? "90d" : activeTab && activeTab.textContent.includes("30") ? "30d" : "7d";
+    setInsightsRange(range, activeTab, true);
+  }
+
   // Scroll to top of screen
   window.scrollTo(0, 0);
 }
@@ -1041,12 +1048,139 @@ function simulateWearableSync(btn) {
 }
 
 // Insights Range Selector
-function setInsightsRange(range, btn) {
-  document.querySelectorAll(".segmented button").forEach(b => {
-    b.className = "button button-ghost";
+const INSIGHTS_PRESETS = {
+  "7d": {
+    subtitle: "Daily calculated stress index (Last 7 days)",
+    scores: [32, 41, 58, 46, 67, 54, 62],
+    labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    correlations: [
+      { title: "Work Deadlines", desc: "Associated with 68% of elevated stress events", tag: "High Impact", cls: "amber" },
+      { title: "Sleep Deficit (<6.5 hrs)", desc: "Increases next-day anxiety probability by 2.4x", tag: "High Impact", cls: "amber" },
+      { title: "Daily Walking (>7,500 steps)", desc: "Reduces average stress score by 18 points", tag: "Protective", cls: "positive" }
+    ]
+  },
+  "30d": {
+    subtitle: "Rolling stress index trend (Last 30 days)",
+    scores: [64, 58, 49, 53, 42, 38, 44],
+    labels: ["Day 1", "Day 5", "Day 10", "Day 15", "Day 20", "Day 25", "Today"],
+    correlations: [
+      { title: "Irregular Bedtime (>45m shift)", desc: "Linked to 61% of mid-month stress spikes", tag: "High Impact", cls: "amber" },
+      { title: "Consistent Hydration & Breaks", desc: "Lowers weekly perceived workload strain by 22%", tag: "Protective", cls: "positive" },
+      { title: "High Screen Time Late Night", desc: "Delays sleep onset and raises morning HR by 6 bpm", tag: "Moderate", cls: "amber" }
+    ]
+  },
+  "90d": {
+    subtitle: "Longitudinal quarterly stress trajectory (90 days)",
+    scores: [74, 69, 63, 55, 48, 43, 38],
+    labels: ["Wk 1", "Wk 3", "Wk 5", "Wk 7", "Wk 9", "Wk 11", "Now"],
+    correlations: [
+      { title: "90-Day Habit Streak Consistency", desc: "Sustained routines lowered baseline stress by 31%", tag: "Protective", cls: "positive" },
+      { title: "Academic / Project Deadlines", desc: "Primary driver of 3 quarterly peak stress clusters", tag: "High Impact", cls: "amber" },
+      { title: "7.5+ Hours Average Sleep", desc: "Strongest 90-day buffer against burnout", tag: "Protective", cls: "positive" }
+    ]
+  }
+};
+
+function renderInsightsChart(scores, labels, subtitleText, correlations, avgOverride) {
+  const subtitleEl = document.getElementById("insightsChartSubtitle");
+  const avgBadgeEl = document.getElementById("insightsAvgBadge");
+  const areaEl = document.getElementById("insightsChartArea");
+  const lineEl = document.getElementById("insightsChartLine");
+  const dotsEl = document.getElementById("insightsChartDots");
+  const labelsEl = document.getElementById("insightsChartLabels");
+  const corrEl = document.getElementById("insightsCorrelationsCard");
+
+  if (subtitleEl) subtitleEl.innerText = subtitleText;
+
+  const avg = avgOverride != null
+    ? Math.round(avgOverride)
+    : Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(scores.length, 1));
+  if (avgBadgeEl) avgBadgeEl.innerText = `Avg: ${avg}/100`;
+
+  // Map 0-100 stress score -> SVG Y coordinate (125 = 0 stress, 25 = 100 stress)
+  const xs = [30, 75, 120, 165, 210, 255, 300];
+  const count = Math.min(scores.length, xs.length);
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    const val = Math.max(0, Math.min(100, Number(scores[i]) || 0));
+    const x = count === 1 ? 165 : Math.round(30 + (i * (270 / (count - 1))));
+    const y = Math.round(125 - (val * 0.95));
+    pts.push({ x, y });
+  }
+
+  const linePoints = pts.map(p => `${p.x},${p.y}`).join(" ");
+  const areaPoints = pts.length > 0
+    ? `${pts[0].x},130 ${linePoints} ${pts[pts.length - 1].x},130`
+    : "";
+
+  if (lineEl) lineEl.setAttribute("points", linePoints);
+  if (areaEl) areaEl.setAttribute("points", areaPoints);
+  if (dotsEl) {
+    dotsEl.innerHTML = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" class="chart-dot" fill="var(--primary)"></circle>`).join("");
+  }
+  if (labelsEl && labels && labels.length > 0) {
+    labelsEl.innerHTML = labels.map(l => `<span>${escapeHtml(l)}</span>`).join("");
+  }
+  if (corrEl && correlations && correlations.length > 0) {
+    corrEl.innerHTML = correlations.map((c, idx) => `
+      <div class="trigger-row trigger-row-item ${idx < correlations.length - 1 ? 'border-line-bottom' : ''}">
+        <div>
+          <strong>${escapeHtml(c.title)}</strong>
+          <div class="caption">${escapeHtml(c.desc)}</div>
+        </div>
+        <span class="microcopy ${c.cls}">${escapeHtml(c.tag)}</span>
+      </div>
+    `).join("");
+  }
+}
+
+async function setInsightsRange(range, btn, silent = false) {
+  document.querySelectorAll("#insightsRangeTabs button, .segmented button").forEach(b => {
+    b.className = "button button-ghost flex-1";
   });
-  if (btn) btn.className = "button button-primary active";
-  showToast(`Showing trend analytics for past ${range}`);
+  if (btn) btn.className = "button button-primary active flex-1";
+
+  const preset = INSIGHTS_PRESETS[range] || INSIGHTS_PRESETS["7d"];
+  let scores = preset.scores;
+  let labels = preset.labels;
+  let avgOverride = null;
+
+  if (authToken) {
+    try {
+      const res = await fetch(`${API_BASE}/analytics?period=${encodeURIComponent(range)}`, {
+        headers: { "Authorization": `Bearer ${authToken}` }
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.stress_series) && data.stress_series.length >= 2) {
+          const series = data.stress_series;
+          const step = series.length <= 7 ? 1 : (series.length - 1) / 6;
+          const sampled = [];
+          const sampledLabels = [];
+          const limit = Math.min(7, series.length);
+          for (let i = 0; i < limit; i++) {
+            const idx = series.length <= 7 ? i : Math.round(i * step);
+            const item = series[Math.min(idx, series.length - 1)];
+            sampled.push(Math.round(Number(item.value) || 0));
+            const parts = String(item.date || "").split("-");
+            sampledLabels.push(parts.length === 3 ? `${parts[1]}/${parts[2]}` : String(item.date || ""));
+          }
+          scores = sampled;
+          labels = sampledLabels;
+          if (data.averages && data.averages.stress != null) {
+            avgOverride = data.averages.stress;
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Analytics fetch failed, using period preset:", err);
+    }
+  }
+
+  renderInsightsChart(scores, labels, preset.subtitle, preset.correlations, avgOverride);
+  if (!silent) {
+    showToast(`Showing trend analytics for past ${range}`);
+  }
 }
 
 // Preferences

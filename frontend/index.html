@@ -431,36 +431,39 @@
           <div class="header-side header-action"></div>
         </div>
 
-        <div class="segmented segmented-custom">
-          <button class="button button-primary active flex-1" onclick="setInsightsRange('7d', this)">7 Days</button>
-          <button class="button button-ghost flex-1" onclick="setInsightsRange('30d', this)">30 Days</button>
-          <button class="button button-ghost flex-1" onclick="setInsightsRange('90d', this)">90 Days</button>
+        <div class="segmented segmented-custom" id="insightsRangeTabs">
+          <button type="button" class="button button-primary active flex-1" onclick="setInsightsRange('7d', this)">7 Days</button>
+          <button type="button" class="button button-ghost flex-1" onclick="setInsightsRange('30d', this)">30 Days</button>
+          <button type="button" class="button button-ghost flex-1" onclick="setInsightsRange('90d', this)">90 Days</button>
         </div>
 
         <div class="card">
           <div class="section-heading mb-12">
             <div>
               <div class="title-sm">Stress Trend Line</div>
-              <div class="caption">Daily calculated stress index</div>
+              <div class="caption" id="insightsChartSubtitle">Daily calculated stress index (Last 7 days)</div>
             </div>
+            <span class="pill" id="insightsAvgBadge">Avg: 44/100</span>
           </div>
           <!-- SVG Trend Line Chart -->
           <div class="chart-wrap">
-            <svg viewBox="0 0 320 150" role="img" aria-label="Stress trend line chart">
+            <svg viewBox="0 0 320 150" role="img" aria-label="Stress trend line chart" id="insightsTrendSvg">
               <line x1="28" x2="310" y1="40" y2="40" class="grid-line" stroke="var(--line)"></line>
               <line x1="28" x2="310" y1="80" y2="80" class="grid-line" stroke="var(--line)"></line>
               <line x1="28" x2="310" y1="120" y2="120" class="grid-line" stroke="var(--line)"></line>
-              <polyline points="30,110 75,95 120,65 165,85 210,50 255,70 300,45" class="chart-area" fill="rgba(81, 70, 229, 0.08)"></polyline>
-              <polyline points="30,110 75,95 120,65 165,85 210,50 255,70 300,45" class="chart-line" fill="none" stroke="var(--primary)" stroke-width="3"></polyline>
-              <circle cx="30" cy="110" r="4" class="chart-dot" fill="var(--primary)"></circle>
-              <circle cx="75" cy="95" r="4" class="chart-dot" fill="var(--primary)"></circle>
-              <circle cx="120" cy="65" r="4" class="chart-dot" fill="var(--primary)"></circle>
-              <circle cx="165" cy="85" r="4" class="chart-dot" fill="var(--primary)"></circle>
-              <circle cx="210" cy="50" r="4" class="chart-dot" fill="var(--primary)"></circle>
-              <circle cx="255" cy="70" r="4" class="chart-dot" fill="var(--primary)"></circle>
-              <circle cx="300" cy="45" r="4" class="chart-dot" fill="var(--primary)"></circle>
+              <polyline id="insightsChartArea" points="30,110 75,95 120,65 165,85 210,50 255,70 300,45" class="chart-area" fill="rgba(81, 70, 229, 0.08)"></polyline>
+              <polyline id="insightsChartLine" points="30,110 75,95 120,65 165,85 210,50 255,70 300,45" class="chart-line" fill="none" stroke="var(--primary)" stroke-width="3"></polyline>
+              <g id="insightsChartDots">
+                <circle cx="30" cy="110" r="4" class="chart-dot" fill="var(--primary)"></circle>
+                <circle cx="75" cy="95" r="4" class="chart-dot" fill="var(--primary)"></circle>
+                <circle cx="120" cy="65" r="4" class="chart-dot" fill="var(--primary)"></circle>
+                <circle cx="165" cy="85" r="4" class="chart-dot" fill="var(--primary)"></circle>
+                <circle cx="210" cy="50" r="4" class="chart-dot" fill="var(--primary)"></circle>
+                <circle cx="255" cy="70" r="4" class="chart-dot" fill="var(--primary)"></circle>
+                <circle cx="300" cy="45" r="4" class="chart-dot" fill="var(--primary)"></circle>
+              </g>
             </svg>
-            <div class="chart-labels chart-labels-row">
+            <div class="chart-labels chart-labels-row" id="insightsChartLabels">
               <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
             </div>
           </div>
@@ -470,7 +473,7 @@
           <div class="title-sm">Correlations & Triggers</div>
         </div>
 
-        <div class="card">
+        <div class="card" id="insightsCorrelationsCard">
           <div class="trigger-row trigger-row-item border-line-bottom">
             <div>
               <strong>Work Deadlines</strong>
